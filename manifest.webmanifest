@@ -1,0 +1,25 @@
+{
+  "name": "充装刷题",
+  "short_name": "充装刷题",
+  "description": "氢气、一氧化碳充装安全刷题：117 道题，手机离线可用。",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef3f1",
+  "theme_color": "#0d5a52",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "错题本", "url": "./index.html#/wrong", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "模拟测验", "url": "./index.html#/exam-intro", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "学习统计", "url": "./index.html#/stats", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
