@@ -1,10 +1,13 @@
 // 题库数据：由 tools/extract_questions.py 从 充装.pdf 生成，请勿手改。
-window.QUESTION_BANK = {
+(typeof window !== "undefined" ? window : self).QUESTION_BANK = {
   "meta": {
+    "id": "chongzhuang",
+    "storageKey": "chongzhuang-quiz-v1",
+    "brand": "充",
     "title": "充装刷题",
     "subtitle": "氢气 · 一氧化碳充装安全",
-    "version": "1.0.0",
-    "updated": "2026-12-20",
+    "version": "1.1.0",
+    "updated": "2026-12-21",
     "source": "充装.pdf",
     "counts": {
       "judge": 44,

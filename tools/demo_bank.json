@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "subtitle": "多题库隔离测试",
+    "source": "demo.json"
+  },
+  "questions": [
+    { "id": "J1", "type": "judge", "stem": "1 加 1 等于 2。", "answer": true },
+    { "id": "J2", "type": "judge", "stem": "地球是平的。", "answer": false },
+    { "id": "S1", "type": "single", "stem": "太阳从哪边升起？", "options": ["东", "西", "南", "北"], "answer": 0 },
+    { "id": "S2", "type": "single", "stem": "水的化学式是？", "options": ["CO2", "H2O", "O2", "NaCl"], "answer": 1 },
+    { "id": "M1", "type": "multi", "stem": "哪些是水果？", "options": ["苹果", "香蕉", "石头", "汽车"], "answer": [0, 1] },
+    { "id": "M2", "type": "multi", "stem": "哪些是偶数？", "options": ["2", "4", "5", "7"], "answer": [0, 1] }
+  ]
+}

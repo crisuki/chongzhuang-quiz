@@ -1,0 +1,8 @@
+{
+  "pass": 4,
+  "sections": [
+    { "type": "judge", "count": 1, "each": 2 },
+    { "type": "single", "count": 1, "each": 2 },
+    { "type": "multi", "count": 1, "each": 2 }
+  ]
+}

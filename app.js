@@ -1,14 +1,20 @@
-/* 充装刷题 — 单页离线刷题应用（无依赖） */
+/* 刷题 — 单页离线刷题应用（无依赖，按题库配置复用） */
 (function () {
   'use strict';
 
   var BANK = window.QUESTION_BANK;
+  var META = BANK.meta || {};
   var QS = BANK.questions;
   var QMAP = {};
   QS.forEach(function (q) { QMAP[q.id] = q; });
-  var EXAM = BANK.meta.exam;
-  var STORAGE_KEY = 'chongzhuang-quiz-v1';
+  var EXAM = META.exam;
+  var BANK_ID = META.id || 'default';
+  var STORAGE_KEY = META.storageKey || ('quiz-v1:' + BANK_ID);
+  var BANK_TITLE = META.title || '刷题';
+  var BANK_SUBTITLE = META.subtitle || '';
+  var BANK_BRAND = META.brand || BANK_TITLE.charAt(0) || '题';
   var TYPE_LABEL = { judge: '判断题', single: '单选题', multi: '多选题' };
+  var TYPE_SHORT = { judge: '判断', single: '单选', multi: '多选' };
   var MODE_TITLES = {
     seq: '顺序练习', random: '随机练习', priority: '智能练习',
     judge: '判断题专练', single: '单选题专练', multi: '多选题专练',
@@ -528,19 +534,22 @@
     }).join('');
 
     var last = state.lastExam;
+    var examSummary = EXAM.sections.map(function (sec) {
+      return (TYPE_SHORT[sec.type] || sec.type) + ' ' + sec.count;
+    }).join(' · ') + '，满分 ' + EXAM.full;
     var examSub = last
       ? '上次 ' + last.score + ' 分 · ' + (last.pass ? '合格' : '未合格') + ' · 点击再测一次'
-      : '判断 20 · 单选 20 · 多选 10，满分 100';
-    var examBanner = '<button class="exam-banner" data-action="go" data-path="/exam-intro"><span class="exam-ico">' + icon('clipboard') + '</span><span class="exam-copy"><span class="exam-title">模拟测验 <span class="exam-pill">50 题 · 80 分合格</span></span><span class="exam-sub">' + examSub + '</span></span><span class="chev">' + icon('chevron') + '</span></button>';
+      : examSummary;
+    var examBanner = '<button class="exam-banner" data-action="go" data-path="/exam-intro"><span class="exam-ico">' + icon('clipboard') + '</span><span class="exam-copy"><span class="exam-title">模拟测验 <span class="exam-pill">' + EXAM.total + ' 题 · ' + EXAM.pass + ' 分合格</span></span><span class="exam-sub">' + examSub + '</span></span><span class="chev">' + icon('chevron') + '</span></button>';
 
     var html = '<header class="hero">' +
-      '<div class="hero-bar"><div class="brand"><div class="brand-icon">充</div><div class="brand-text"><h1>充装刷题</h1><p>氢气 · 一氧化碳充装安全</p></div></div><button class="icon-btn" data-action="go" data-path="/settings" aria-label="设置">' + icon('settings') + '</button></div>' +
+      '<div class="hero-bar"><div class="brand"><div class="brand-icon">' + esc(BANK_BRAND) + '</div><div class="brand-text"><h1>' + esc(BANK_TITLE) + '</h1><p>' + esc(BANK_SUBTITLE) + '</p></div></div><button class="icon-btn" data-action="go" data-path="/settings" aria-label="设置">' + icon('settings') + '</button></div>' +
       '<div class="hero-stats"><div class="ring" style="--p:' + pct + '"><b>' + pct + '<small>%</small></b></div><div class="hero-copy"><div class="hero-kicker">已掌握</div><div class="hero-number">' + o.mastered + '<span>/ ' + o.total + ' 题</span></div><div class="hero-sub">已练 ' + (o.total - o.untouched) + ' 题 · 正确率 ' + accText + '</div></div></div>' +
       '<div class="hero-chips">' + chips + '</div></header>' +
       '<main class="home-body">' + resume +
       '<div class="section-head"><h2>练习方式</h2><small>共 ' + o.total + ' 题</small></div><div class="mode-grid">' + modeCards + '</div>' +
       '<div class="section-head"><h2>按题型练</h2><small>单独攻克一类</small></div><div class="type-grid">' + typeCards + '</div>' +
-      '<div class="section-head"><h2>模拟测验</h2><small>50 题 · 100 分</small></div>' + examBanner +
+      '<div class="section-head"><h2>模拟测验</h2><small>' + EXAM.total + ' 题 · ' + EXAM.full + ' 分</small></div>' + examBanner +
       '<div class="home-foot">题库 v' + BANK.meta.version + ' · 更新 ' + BANK.meta.updated + '<br>记录只保存在这台手机里</div></main>';
     return { html: html, tab: 'home' };
   }
@@ -634,7 +643,7 @@
     }
 
     var head = '<header class="focus-head"><div class="focus-top"><button class="icon-btn" data-action="go" data-path="/home" aria-label="返回首页">' + icon('arrowLeft') + '</button><div class="focus-title">' + esc(s.title) + '</div><button class="icon-btn" data-action="open-sheet" aria-label="答题卡">' + icon('grid') + '</button></div><div class="focus-progress"><div class="bar"><span style="width:' + pct + '%"></span></div><div class="focus-meta"><span>第 ' + (idx + 1) + ' / ' + total + ' 题</span><span>已答 ' + answeredCount + ' / ' + total + '</span></div></div></header>';
-    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right">' + favBtn(q.id, fav) + '</div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + body + footer + '</article>';
+    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo != null && q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right">' + favBtn(q.id, fav) + '</div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + body + footer + '</article>';
     return { html: head + '<main class="focus-body">' + card + '</main>', tab: null };
   }
 
@@ -648,7 +657,7 @@
     var fav = !!(rec && rec.fav);
     var pct = Math.round((idx + 1) / total * 100);
     var head = '<header class="focus-head"><div class="focus-top"><button class="icon-btn" data-action="go" data-path="/home" aria-label="返回首页">' + icon('arrowLeft') + '</button><div class="focus-title">背题模式</div><button class="icon-btn" data-action="browse-reset" aria-label="从头开始">' + icon('refresh') + '</button></div><div class="focus-progress"><div class="bar"><span style="width:' + pct + '%"></span></div><div class="focus-meta"><span>第 ' + (idx + 1) + ' / ' + total + ' 题</span><span>不计入练习记录</span></div></div></header>';
-    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right">' + favBtn(q.id, fav) + '</div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + staticAnswerHtml(q) + '<div class="review-answer">正确答案：<b>' + correctLetters(q, [0, 1, 2, 3]) + '</b></div></article>';
+    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo != null && q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right">' + favBtn(q.id, fav) + '</div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + staticAnswerHtml(q) + '<div class="review-answer">正确答案：<b>' + correctLetters(q, [0, 1, 2, 3]) + '</b></div></article>';
     var nav = '<div class="exam-nav"><button class="btn secondary" data-action="browse-prev"' + (idx === 0 ? ' disabled' : '') + '>' + icon('arrowLeft') + '上一题</button><button class="btn primary" data-action="browse-next">' + (idx === total - 1 ? '完成背题' : '下一题') + (idx === total - 1 ? '' : icon('chevron')) + '</button></div>';
     return { html: head + '<main class="focus-body">' + card + nav + '</main>', tab: null };
   }
@@ -753,7 +762,7 @@
       '<section class="card install-card"><h2>装到手机桌面</h2><p><b>iPhone：</b>用 Safari 打开本页，点底部的“分享”，选“添加到主屏幕”。</p><p><b>安卓：</b>用 Chrome 打开，点右上角菜单，选“安装应用”或“添加到主屏幕”。</p><p>装好后有独立图标，打开全屏，断网也能用。在微信里也能直接刷，但要装到桌面得换系统浏览器打开。</p></section>' +
       '<section class="card danger-card"><button class="danger-row" data-action="clear-data">' + icon('trash') + '<span><b>清除练习记录</b><small>进度、错题本、收藏和测验成绩都会清空</small></span></button></section>' +
       '<div class="info-note">' + icon('info') + '<div>所有记录只保存在这台手机的浏览器里，不会上传。换手机、换浏览器或清除浏览器数据后记录会丢失。</div></div>' +
-      '<div class="about-box"><b>充装刷题</b> v' + BANK.meta.version + '<br>题库 ' + BANK.meta.counts.total + ' 题 · 更新 ' + BANK.meta.updated + '<br>题目来源：' + esc(BANK.meta.source) + '</div></main>';
+      '<div class="about-box"><b>' + esc(BANK_TITLE) + '</b> v' + BANK.meta.version + '<br>题库 ' + BANK.meta.counts.total + ' 题 · 更新 ' + BANK.meta.updated + '<br>题目来源：' + esc(BANK.meta.source || '未注明') + '</div></main>';
     return { html: html, tab: null };
   }
 
@@ -809,7 +818,7 @@
       }).join('') + '</div>';
     }
     var head = '<header class="focus-head"><div class="focus-top"><button class="icon-btn" data-action="go" data-path="/home" aria-label="返回首页">' + icon('arrowLeft') + '</button><div class="focus-title">模拟测验</div><button class="icon-btn" data-action="exam-sheet-open" aria-label="答题卡">' + icon('grid') + '</button></div><div class="focus-progress"><div class="bar"><span style="width:' + pct + '%"></span></div><div class="focus-meta"><span>第 ' + (idx + 1) + ' / ' + total + ' 题</span><span>已答 ' + answeredCount + ' / ' + total + ' · <span class="exam-clock" id="exam-clock">用时 00:00</span></span></div></div></header>';
-    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right"><button class="mark-btn' + (flagged ? ' on' : '') + '" data-action="exam-flag" aria-pressed="' + flagged + '">' + icon('flag') + (flagged ? '已标记' : '标记') + '</button></div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + body + '</article>';
+    var card = '<article class="q-card"><div class="q-meta">' + typeBadge(q.type) + '<span class="q-no">题库第 ' + q.no + ' 题</span>' + (q.origNo != null && q.origNo !== q.no ? '<span class="orig-no">原卷 ' + q.origNo + '</span>' : '') + '<div class="q-meta-right"><button class="mark-btn' + (flagged ? ' on' : '') + '" data-action="exam-flag" aria-pressed="' + flagged + '">' + icon('flag') + (flagged ? '已标记' : '标记') + '</button></div></div><h2 class="q-stem">' + stemHtml(q.stem) + '</h2>' + noteBox(q) + body + '</article>';
     var nav = '<div class="exam-nav"><button class="btn secondary" data-action="exam-prev"' + (idx === 0 ? ' disabled' : '') + '>' + icon('arrowLeft') + '上一题</button><button class="btn primary" data-action="exam-next">' + (idx === total - 1 ? '答题卡 / 交卷' : '下一题') + (idx === total - 1 ? '' : icon('chevron')) + '</button></div><p class="exam-tip">答案可以随时修改；点右上角答题卡可以跳题或交卷。</p>';
     return { html: head + '<main class="focus-body">' + card + nav + '</main>', tab: null };
   }
@@ -1318,6 +1327,7 @@
   window.addEventListener('hashchange', render);
 
   /* ---------------- 启动 ---------------- */
+  document.title = BANK_TITLE;
   applySettings();
   render();
   saveState();
